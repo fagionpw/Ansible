@@ -1,5 +1,3 @@
-# 
-
 - name: Deploy Outline VPN Server
   hosts: vpn_servers # Это имя группы из вашего инвентаря
   become: no # Мы уже подключаемся под root
