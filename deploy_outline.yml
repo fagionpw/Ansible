@@ -1,0 +1,36 @@
+# 
+
+- name: Deploy Outline VPN Server
+  hosts: vpn_servers # Это имя группы из вашего инвентаря
+  become: no # Мы уже подключаемся под root
+  gather_facts: yes
+
+  tasks:
+    - name: Update apt cache and install prerequisites
+      apt:
+        name: ['docker.io', 'curl']
+        state: present
+        update_cache: yes
+
+    - name: Ensure Docker service is started and enabled
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Run Outline Server installation script
+      shell: "curl -sS https://raw.githubusercontent.com/Jigsaw-Code/outline-server/master/src/server_manager/install_server.sh | bash"
+      register: outline_install_output
+      changed_when: "'Verifying...' in outline_install_output.stdout"
+
+    - name: Display the apiUrl for manual configuration
+      debug:
+        msg: |
+          ================================================================
+          Outline server on {{ inventory_hostname }} ({{ ansible_host }}) is ready.
+          
+          COPY THE apiUrl and add it to your bot's config file:
+          
+          {{ outline_install_output.stdout | regex_search('apiUrl: (.*),', '\\1') }}
+          
+          ================================================================
